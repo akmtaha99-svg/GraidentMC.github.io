@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GradientCraft Custom</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:24px;background:radial-gradient(at 15% 0%,#302052,transparent 40%),#090d18;color:#eef4ff;font-family:Tahoma,Arial}.wrap{max-width:980px;margin:auto}.hero{text-align:center}.hero h1{font-size:38px;background:linear-gradient(90deg,#48d9ff,#a78bfa,#ff71b8);color:transparent;background-clip:text}.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.card{background:#121a2b;border:1px solid #293753;border-radius:16px;padding:18px}.full{grid-column:1/-1}label{display:block;color:#c6d2e8;font-size:13px;margin:12px 0 7px}input[type=text]{width:100%;padding:11px;border-radius:9px;border:1px solid #34435f;background:#0a1120;color:white;font:inherit}.stops{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:9px}.stop{background:#0a1120;border:1px solid #2c3a55;border-radius:10px;padding:9px}.stop input[type=color]{width:100%;height:35px}.stophead{display:flex;justify-content:space-between;font-size:12px}.btn{padding:10px 14px;border:1px solid #435174;border-radius:9px;background:#202c45;color:white;cursor:pointer;margin:8px 4px 0 0}.primary{background:linear-gradient(100deg,#7254db,#287f9d);border:0}.preview{min-height:145px;background:#080d18;border:1px solid #2d3b56;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;font-size:34px;font-weight:bold;padding:16px}.tabs{display:flex;gap:8px}.output{direction:ltr;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;background:#080d18;border:1px solid #2c3a55;border-radius:10px;padding:13px;color:#b9f4d0;font:12px/1.7 monospace;max-height:250px;overflow:auto}.hint{font-size:12px;color:#9aa9c4;line-height:1.8}.status{color:#8de2bd;font-size:12px}@media(max-width:700px){.grid{grid-template-columns:1fr}.full{grid-column:auto}}
+</style>
+<div class="wrap"><header class="hero"><div>⛏️ Minecraft Java Edition</div><h1>GradientCraft Custom</h1><p class="hint">هر تعداد رنگ دلخواه اضافه کن و کد آماده Minecraft بگیر.</p></header>
+<div class="grid">
+<section class="card"><h3>🎨 تنظیم گرادینت</h3>
+<label>متن دلخواه</label><input id="txt" type="text" value="Gradient Team" maxlength="45">
+<label>نام تیم</label><input id="team" type="text" value="gradient" maxlength="16">
+<label>رنگ‌ها (حداقل ۲ رنگ)</label><div class="stops" id="stops"></div>
+<button class="btn primary" id="add">＋ افزودن رنگ</button><button class="btn" id="random">🎲 رنگ تصادفی</button><button class="btn" id="reset">بازنشانی</button>
+<p class="hint">برای هر رنگ هم انتخابگر داری و هم کادر وارد کردن HEX مثل #12ABEF. حداکثر ۱۲ رنگ.</p></section>
+<section class="card"><h3>✨ پیش‌نمایش زنده</h3><div class="preview" id="preview"></div></section>
+<section class="card full"><h3>📜 دستورات Minecraft Java</h3><div class="tabs"><button class="btn" data-tab="tellraw">پیام /tellraw</button><button class="btn" data-tab="teamcmd">پیشوند Team</button></div>
+<div id="tellrawPanel"><div class="output" id="tellraw"></div><button class="btn primary" id="copyTellraw">کپی دستور</button></div>
+<div id="teamPanel" hidden><div class="output" id="teamcmd"></div><button class="btn primary" id="copyTeam">کپی دستور</button></div><p class="hint">برای دستور Team، اگر تیم وجود ندارد ابتدا /team add نام‌تیم را اجرا کن. محدودیت طول پیشوند ممکن است به نسخه و سرور بستگی داشته باشد.</p><div class="status" id="status"></div></section></div></div>
+<script>
+const $=id=>document.getElementById(id);let colors=['#ff4d8d','#9b5cff','#35d9ff'];
+const valid=s=>/^#[0-9a-fA-F]{6}$/.test(s);
+function renderStops(){$('stops').innerHTML='';colors.forEach((c,i)=>{let d=document.createElement('div');d.className='stop';let h=document.createElement('div');h.className='stophead';let l=document.createElement('span');l.textContent='رنگ '+(i+1);h.append(l);if(colors.length>2){let r=document.createElement('button');r.className='btn';r.textContent='حذف';r.onclick=()=>{colors.splice(i,1);renderStops();update()};h.append(r)}let p=document.createElement('input');p.type='color';p.value=c;p.oninput=()=>{colors[i]=p.value;v.value=p.value;update()};let v=document.createElement('input');v.type='text';v.value=c;v.maxLength=7;v.style.direction='ltr';v.onchange=()=>{if(valid(v.value)){colors[i]=v.value.toLowerCase();p.value=colors[i];update()}else{v.value=colors[i];$('status').textContent='کد HEX معتبر نیست؛ نمونه: #12ABEF'}};d.append(h,p,v);$('stops').append(d)});$('add').disabled=colors.length>=12}
+function rgb(h){return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16))}function hex(a){return '#'+a.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('')}
+function parts(){let chars=Array.from($('txt').value||' '),stops=colors.map(rgb);return chars.map((ch,i)=>{let t=chars.length<2?0:i/(chars.length-1),s=t*(stops.length-1),k=Math.min(Math.floor(s),stops.length-2),u=s-k,a=stops[k],b=stops[k+1];return{text:ch,color:hex(a.map((v,j)=>v+(b[j]-v)*u))}})}
+function team(){return $('team').value.trim().replace(/[^a-zA-Z0-9_+-]/g,'')||'gradient'}
+function component(){return{text:'',extra:parts().map(p=>({text:p.text,color:p.color}))}}
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function update(){let ps=parts();$('preview').innerHTML=ps.map(p=>`<span style="color:${p.color}">${p.text===' '?'&nbsp;':esc(p.text)}</span>`).join('');$('tellraw').textContent='/tellraw @a '+JSON.stringify(component());$('teamcmd').textContent='/team modify '+team()+' prefix '+JSON.stringify(component())}
+function copy(s){navigator.clipboard.writeText(s).then(()=>$('status').textContent='کپی شد!').catch(()=>$('status').textContent='متن را دستی انتخاب و کپی کن.')}
+$('add').onclick=()=>{if(colors.length<12){colors.push('#'+Math.floor(Math.random()*16777215).toString(16).padStart(6,'0'));renderStops();update()}};
+$('random').onclick=()=>{colors=colors.map(()=> '#'+Math.floor(Math.random()*16777215).toString(16).padStart(6,'0'));renderStops();update()};
+$('reset').onclick=()=>{colors=['#ff4d8d','#9b5cff','#35d9ff'];$('txt').value='Gradient Team';$('team').value='gradient';renderStops();update()};
+$('txt').oninput=update;$('team').oninput=update;$('copyTellraw').onclick=()=>copy($('tellraw').textContent);$('copyTeam').onclick=()=>copy($('teamcmd').textContent);
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{let t=b.dataset.tab;$('tellrawPanel').hidden=t!=='tellraw';$('teamPanel').hidden=t!=='teamcmd'});
+renderStops();update();
+</script>
